@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 1.1.1
+
+- **Vaciar tabla** restaura el área de carga y elimina las marcas y filtros.
+- **Solo marcadas** muestra la selección que cumple los filtros de columna.
+
 ## 1.1.0
 
 - Carga de un CSV al arrastrarlo sobre la tabla vacía o con datos.

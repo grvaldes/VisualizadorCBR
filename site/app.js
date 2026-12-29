@@ -3,6 +3,37 @@
 const get = selector => document.querySelector(selector);
 const collator = new Intl.Collator("es", { numeric: true, sensitivity: "base" });
 let table;
+const emptyGrid = get("#grid").cloneNode(true);
+const onlySelected = get("#onlySelected");
+
+function setControls(enabled) {
+  onlySelected.checked = false;
+  onlySelected.disabled = !enabled;
+  get("#clear").disabled = !enabled;
+  get("#reset").disabled = !enabled;
+}
+
+function filterSelection() {
+  if (onlySelected.checked) {
+    const ids = new Set(table.getSelectedData().map(row => row.id));
+    table.setFilter(row => ids.has(row.id));
+  } else {
+    table.clearFilter(false);
+  }
+}
+
+onlySelected.onchange = filterSelection;
+get("#reset").onclick = () => {
+  table.destroy();
+  table = null;
+  get("#grid").replaceWith(emptyGrid.cloneNode(true));
+  get("#name").textContent = "Sin archivo";
+  get("#count").textContent = "0 de 0 registros";
+  get("#selected").textContent = "Filas marcadas: 0";
+  get("[role=alert]").hidden = true;
+  setControls(false);
+  get("#upload").focus();
+};
 
 function numberOf(value) {
   const text = value.trim();
@@ -97,7 +128,7 @@ function showCSV(text, filename) {
 
   table?.destroy();
   get("#name").textContent = filename;
-  get("#clear").disabled = false;
+  setControls(true);
   get("#grid").replaceChildren();
   table = new Tabulator("#grid", {
     data: rows,
@@ -118,7 +149,10 @@ function showCSV(text, filename) {
   }
   table.on("tableBuilt", updateCounts);
   table.on("dataFiltered", () => queueMicrotask(updateCounts));
-  table.on("rowSelectionChanged", updateCounts);
+  table.on("rowSelectionChanged", () => {
+    updateCounts();
+    if (onlySelected.checked) filterSelection();
+  });
   table.on("renderComplete", () => {
     get("#grid").querySelectorAll("input[type=checkbox]").forEach(box =>
       box.setAttribute("aria-label", "Marcar fila"));
@@ -130,7 +164,7 @@ function showCSV(text, filename) {
 }
 
 // Tabulator escucha search y keyup. Incluye pegado con el ratón y teclados móviles.
-get("#grid").addEventListener("input", event => {
+get("article").addEventListener("input", event => {
   if (event.target.closest(".tabulator-header-filter")) {
     event.target.dispatchEvent(new Event("search"));
   }

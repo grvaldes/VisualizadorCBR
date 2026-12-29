@@ -20,8 +20,8 @@ button:hover{background:#1748b6}
 article{border:1px solid #dbe2ee;border-radius:14px;overflow:hidden;background:white;box-shadow:0 4px 14px #233c6108}
 .toolbar,footer{padding:16px 22px}
 #name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#clear{margin-left:auto;background:white;color:#384965;border:1px solid #d5ddea;font-size:13px;padding:9px 12px}
-#clear:hover{background:#eff4fc}
+.toolbar button{background:white;color:#384965;border:1px solid #d5ddea;font-size:13px;padding:9px 12px}
+.toolbar button:enabled:hover{background:#eff4fc}
 footer{color:#54647a;font-size:13px;font-weight:500}
 #grid{border:solid #e1e7f0;border-width:1px 0;background:white;font:14px system-ui;color:#263751}
 #grid .tabulator-header,#grid .tabulator-col{background:#f2f5fa;color:#334562;border-color:#dfe6f0;font-size:13px}
@@ -39,12 +39,12 @@ footer{color:#54647a;font-size:13px;font-weight:500}
 .privacy{display:none}
 .toolbar,footer{padding:12px;flex-wrap:wrap}
 #name{max-width:60%}
-#clear{margin:0}
+.toolbar .toggle{margin-left:0}
 section{margin:22px 0}
 }
 .empty{display:grid;place-content:center;text-align:center;gap:14px;min-height:300px;font-size:16px}
 .empty a{color:#245ddd;font-size:14px;text-underline-offset:3px}
-#clear:disabled{opacity:.5;cursor:default}
+.toolbar button:disabled,.toggle:has(:disabled){opacity:.5;cursor:default}
 .range{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .range input{min-width:0;width:100%}
 .range input:first-child{grid-column:1/-1}
@@ -56,3 +56,9 @@ article.dragging::after{
   display:grid;place-items:center;border:2px dashed #245ddd;border-radius:10px;
   background:#eff5fff2;color:#1748b6;font-size:18px;font-weight:600
 }
+.toolbar{flex-wrap:wrap}
+.toggle{display:flex;align-items:center;gap:8px;margin-left:auto;font-size:13px;font-weight:600;cursor:pointer}
+.toggle input{appearance:none;margin:0;padding:3px;width:34px;border-radius:20px;background:#8795aa;cursor:inherit}
+.toggle input::before{content:"";display:block;width:14px;height:14px;border-radius:50%;background:white}
+.toggle input:checked{background:#245ddd}
+.toggle input:checked::before{transform:translateX(14px)}
