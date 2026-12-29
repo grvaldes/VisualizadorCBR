@@ -1,0 +1,19 @@
+name: Crear versión
+on:
+  push:
+    tags: ['v*.*.*']
+permissions:
+  contents: write
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Comprobar versión y crear paquete
+        run: |
+          grep -F "<small>$GITHUB_REF_NAME</small>" site/index.html
+          (cd site && zip -r ../visualizador.zip .)
+      - name: Publicar en GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" visualizador.zip --verify-tag --generate-notes

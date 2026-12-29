@@ -1,0 +1,45 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7fb;color:#17253e;font:15px system-ui,sans-serif}
+.wrap{width:min(92%,1440px);margin:auto}
+header{background:white;border-bottom:1px solid #dde4ee}
+header div,section,.toolbar,button,footer,.privacy,.logo{display:flex;align-items:center;gap:10px}
+header div{height:72px;font-size:19px;letter-spacing:-.5px}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.logo{background:#255edb;border-radius:10px;padding:8px;color:white}
+.logo svg,.document{width:22px;height:22px}
+b,.document,#selected{color:#245bcb}
+small,#demo{background:#eff3f9;color:#586881;padding:4px 8px;border-radius:6px;font-size:12px;letter-spacing:0}
+.privacy{margin-left:auto;color:#596980;font-size:13px;letter-spacing:0;gap:6px}
+section,footer{justify-content:space-between}
+section{margin:36px 0 26px;flex-wrap:wrap;gap:18px}
+h1{font-size:clamp(26px,3vw,34px);letter-spacing:-1px;margin:0}
+p{color:#5c6c83;margin:6px 0 0}
+[role=alert]{color:#a32032;margin-bottom:15px}
+button{font:600 14px system-ui;cursor:pointer;border:0;border-radius:9px;padding:13px 20px;background:#245ddd;color:white;white-space:nowrap}
+button:hover{background:#1748b6}
+article{border:1px solid #dbe2ee;border-radius:14px;overflow:hidden;background:white;box-shadow:0 4px 14px #233c6108}
+.toolbar,footer{padding:16px 22px}
+#name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#demo{background:#eaf1ff;color:#2158bf;font-weight:600}
+#clear{margin-left:auto;background:white;color:#384965;border:1px solid #d5ddea;font-size:13px;padding:9px 12px}
+#clear:hover{background:#eff4fc}
+footer{color:#54647a;font-size:13px;font-weight:500}
+#grid{border:solid #e1e7f0;border-width:1px 0;background:white;font:14px system-ui;color:#263751}
+#grid .tabulator-header,#grid .tabulator-col{background:#f2f5fa;color:#334562;border-color:#dfe6f0;font-size:13px}
+#grid .tabulator-col-content{padding:13px 14px}
+#grid .tabulator-header-filter{margin-top:10px}
+#grid input[type=search],#grid input[type=text]{font:13px system-ui;padding:8px 10px!important;border:1px solid #d5deeb;border-radius:6px;color:#223553;background:white}
+#grid input:focus{outline:2px solid #427bff;outline-offset:-2px}
+#grid input[type=checkbox]{width:16px;height:16px;accent-color:#245ddd;cursor:pointer;margin:0}
+#grid .tabulator-row{background:white;border-bottom:1px solid #e8edf5;color:inherit}
+#grid .tabulator-row:last-child{border:0}
+#grid .tabulator-cell{padding:13px 14px;border:0}
+#grid .tabulator-row:hover{background:#f6f9ff}
+#grid .tabulator-selected{background:#e5efff!important;box-shadow:inset 4px 0 #245ddd;color:#1546a8}
+@media(max-width:620px){
+.privacy{display:none}
+.toolbar,footer{padding:12px;flex-wrap:wrap}
+#name{max-width:60%}
+#clear{margin:0}
+section{margin:22px 0}
+}
