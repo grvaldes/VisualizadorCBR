@@ -1,4 +1,4 @@
 .DS_Store
 node_modules/
 *.csv
-!site/inscripciones.csv
+!tests/inscripciones.csv

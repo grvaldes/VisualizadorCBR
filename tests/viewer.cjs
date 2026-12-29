@@ -27,9 +27,6 @@ const {pathToFileURL} = require("node:url");
     }
     await count(0);
     assert.equal(await page.locator(".tabulator-row").count(), 0);
-    const download = page.waitForEvent("download");
-    await page.click("a[download]");
-    const sample = await download;
     await drop(".empty strong", "primero.CSV");
     await count(1);
     await drop(".tabulator-cell", "otro.csv");
@@ -40,8 +37,7 @@ const {pathToFileURL} = require("node:url");
     assert.equal(await page.locator("#name").innerText(), "otro.csv");
     const picker = page.waitForEvent("filechooser");
     await page.click("#upload");
-    await (await picker).setFiles({name:sample.suggestedFilename(), mimeType:"text/csv",
-      buffer:require("node:fs").readFileSync(await sample.path())});
+    await (await picker).setFiles("tests/inscripciones.csv");
     await count(12);
     await page.getByLabel("Mínimo de Año").fill("2025");
     await count(5);

@@ -1,6 +1,6 @@
 # Visualizador CBR
 
-Sitio estático en español para revisar archivos CSV y XLSX. Abre [site/index.html](site/index.html) en un navegador. La tabla comienza vacía. Puedes descargar [inscripciones.csv](site/inscripciones.csv) desde la pantalla inicial y cargarlo para probar con 12 registros ficticios. No necesitas servidor ni instalar dependencias para usar el sitio.
+Sitio estático en español para revisar archivos CSV y XLSX. Abre [site/index.html](site/index.html) en un navegador. La tabla comienza vacía. Para probar con 12 registros ficticios, carga [tests/inscripciones.csv](tests/inscripciones.csv) desde tu copia del repositorio. No necesitas servidor ni instalar dependencias para usar el sitio.
 
 ## Uso
 
