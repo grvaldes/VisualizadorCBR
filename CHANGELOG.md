@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 1.1.2
+
+- Panel **Columnas** con una casilla por columna y recuento de columnas visibles al ocultar alguna.
+- Se conservan los filtros y la selección al ocultar y volver a mostrar columnas.
+
 ## 1.1.1
 
 - **Vaciar tabla** restaura el área de carga y elimina las marcas y filtros.

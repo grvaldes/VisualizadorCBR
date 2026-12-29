@@ -6,7 +6,42 @@ let table;
 const emptyGrid = get("#grid").cloneNode(true);
 const onlySelected = get("#onlySelected");
 
+const columnButton = get("#columns");
+const columnList = get("#columnList");
+
+function expandColumns(open) {
+  columnList.hidden = !open;
+  columnButton.setAttribute("aria-expanded", String(open));
+}
+
+columnButton.onclick = () => expandColumns(columnList.hidden);
+
+function buildColumnList(columns) {
+  const labels = columns.map(({title, field}) => {
+    const label = document.createElement("label");
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.checked = true;
+    input.onchange = () => {
+      if (input.checked) table.showColumn(field);
+      else table.hideColumn(field);
+      const hidden = columnList.querySelectorAll("input:not(:checked)").length;
+      columnButton.querySelector("span").textContent = hidden
+        ? "Columnas (" + (columns.length - hidden) + "/" + columns.length + ")"
+        : "Columnas";
+    };
+    label.append(input, title);
+    return label;
+  });
+  columnList.replaceChildren(...labels);
+  columnButton.disabled = false;
+}
+
 function setControls(enabled) {
+  expandColumns(false);
+  columnList.replaceChildren();
+  columnButton.disabled = true;
+  columnButton.querySelector("span").textContent = "Columnas";
   onlySelected.checked = false;
   onlySelected.disabled = !enabled;
   get("#clear").disabled = !enabled;
@@ -147,7 +182,10 @@ function showCSV(text, filename) {
     get("#count").textContent = table.getDataCount("active") + " de " + rows.length + " registros";
     get("#selected").textContent = "Filas marcadas: " + table.getSelectedRows().length;
   }
-  table.on("tableBuilt", updateCounts);
+  table.on("tableBuilt", () => {
+    buildColumnList(columns);
+    updateCounts();
+  });
   table.on("dataFiltered", () => queueMicrotask(updateCounts));
   table.on("rowSelectionChanged", () => {
     updateCounts();

@@ -62,3 +62,11 @@ article.dragging::after{
 .toggle input::before{content:"";display:block;width:14px;height:14px;border-radius:50%;background:white}
 .toggle input:checked{background:#245ddd}
 .toggle input:checked::before{transform:translateX(14px)}
+#columns[aria-expanded=true]{background:#eaf1ff;color:#2158bf;border-color:#abc5ff}
+#columnList:not([hidden]){
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));
+  gap:8px 16px;padding:14px 22px;max-height:210px;overflow:auto;
+  border-top:1px solid #e1e7f0;background:#f8faff
+}
+#columnList label{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;overflow-wrap:anywhere}
+#columnList input{flex:none;width:16px;height:16px;margin:0;accent-color:#245ddd;cursor:pointer}
