@@ -130,6 +130,29 @@ const {pathToFileURL} = require("node:url");
     await load("A,B\n1,2\n3,4,5");
     await page.locator("[role=alert]").waitFor();
     await count(1);
+    await page.setInputFiles("#file", "tests/datos.xlsx");
+    await count(3);
+    assert.match(await rows.first().innerText(), /Ñuñoa.*1250.5.*2026-01-15/);
+    await page.getByLabel("Máximo de Importe").fill("0");
+    await count(2);
+    await page.getByLabel("Filtrar por Comuna").fill("norte");
+    await count(1);
+    await rows.first().locator("input").check();
+    await page.setInputFiles("#file", {
+      name:"error.xlsx", mimeType:"application/octet-stream", buffer:Buffer.from("A,B")
+    });
+    await page.locator("[role=alert]").waitFor();
+    assert.equal(await page.locator("#name").innerText(), "datos.xlsx");
+    assert.equal(await page.locator(".tabulator-selected").count(), 1);
+    const transfer = await page.evaluateHandle(bytes => {
+      const data = new DataTransfer();
+      data.items.add(new File([new Uint8Array(bytes)], "libro.XLSX"));
+      return data;
+    }, Array.from(require("node:fs").readFileSync("tests/datos.xlsx")));
+    await page.dispatchEvent("#grid", "drop", {dataTransfer:transfer});
+    await transfer.dispose();
+    await count(3);
+    assert.equal(await page.locator("#name").innerText(), "libro.XLSX");
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

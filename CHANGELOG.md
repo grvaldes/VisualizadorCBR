@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 1.2.0
+
+- Carga local de archivos XLSX desde el botón **Cargar archivo** o al arrastrarlos a la tabla.
+- Lectura de la primera hoja con encabezados en la primera fila y los mismos controles que para CSV.
+
 ## 1.1.3
 
 - Casilla **Todas las columnas** para mostrar u ocultar todas las columnas de datos y señalar una selección parcial.

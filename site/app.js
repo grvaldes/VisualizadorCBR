@@ -145,7 +145,34 @@ function inRange(filter, value) {
   return number >= filter.low && number <= filter.high;
 }
 
-function showCSV(text, filename) {
+function parseWorkbook(buffer) {
+  // SheetJS también acepta texto plano. Comprueba la firma ZIP antes de leer un XLSX.
+  if (buffer.byteLength < 4 || new DataView(buffer).getUint32(0) !== 0x504b0304) {
+    throw new Error("Selecciona un archivo XLSX válido sin contraseña.");
+  }
+
+  let sheet;
+  try {
+    const workbook = XLSX.read(buffer, {sheets: 0, nodim: true, cellDates: true, cellFormula: false});
+    sheet = workbook.Sheets[workbook.SheetNames[0]];
+  } catch {
+    throw new Error("No se pudo leer el libro XLSX. Revisa el formato y la protección del archivo.");
+  }
+  if (!sheet || !sheet["!ref"] || XLSX.utils.decode_range(sheet["!ref"]).s.r !== 0) {
+    throw new Error("La primera hoja debe tener encabezados en la primera fila.");
+  }
+
+  // Conserva los números sin formato para ordenar y filtrar, y las fechas como texto.
+  const rows = XLSX.utils.sheet_to_json(sheet, {
+    header: 1, raw: false, rawNumbers: true, defval: "", blankrows: false,
+  });
+  if (!rows.length || !rows[0].some(value => String(value).trim())) {
+    throw new Error("La primera hoja no contiene encabezados.");
+  }
+  return rows.map(row => row.map(value => String(value)));
+}
+
+function parseCSV(text) {
   const {data, errors} = Papa.parse(text, {
     skipEmptyLines: "greedy",
     delimitersToGuess: [",", ";", "\t", "|"],
@@ -153,6 +180,10 @@ function showCSV(text, filename) {
   if (!data.length || errors.some(error => error.code !== "UndetectableDelimiter")) {
     throw new Error("Revisa el contenido y las comillas del CSV.");
   }
+  return data;
+}
+
+function showTable(data, filename) {
   const headers = data.shift();
   const invalid = data.findIndex(row => row.length !== headers.length);
   if (invalid !== -1) {
@@ -269,9 +300,9 @@ window.addEventListener("drop", event => {
 async function loadFiles(files) {
   if (get("#upload").disabled) return;
   const file = files[0];
-  if (files.length !== 1 || !/\.csv$/i.test(file.name)) {
+  if (files.length !== 1 || !/\.(csv|xlsx)$/i.test(file.name)) {
     const alert = get("[role=alert]");
-    alert.textContent = "Selecciona un solo archivo con extensión .csv.";
+    alert.textContent = "Selecciona un solo archivo con extensión .csv o .xlsx.";
     alert.hidden = false;
     return;
   }
@@ -279,7 +310,10 @@ async function loadFiles(files) {
   alert.hidden = true;
   get("#upload").disabled = true;
   try {
-    showCSV(await file.text(), file.name);
+    const data = /\.xlsx$/i.test(file.name)
+      ? parseWorkbook(await file.arrayBuffer())
+      : parseCSV(await file.text());
+    showTable(data, file.name);
   } catch (error) {
     alert.textContent = "No se pudo abrir el archivo. " + error.message;
     alert.hidden = false;

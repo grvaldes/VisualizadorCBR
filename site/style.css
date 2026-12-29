@@ -51,7 +51,7 @@ section{margin:22px 0}
 #grid .range input[aria-invalid=true]{border-color:#b32636;background:#fff2f3}
 article{position:relative}
 article.dragging::after{
-  content:"Suelta aquí el archivo CSV";
+  content:"Suelta aquí el archivo CSV o XLSX";
   position:absolute;inset:5px;z-index:30;pointer-events:none;
   display:grid;place-items:center;border:2px dashed #245ddd;border-radius:10px;
   background:#eff5fff2;color:#1748b6;font-size:18px;font-weight:600
