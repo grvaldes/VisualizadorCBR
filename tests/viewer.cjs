@@ -13,11 +13,35 @@ const {pathToFileURL} = require("node:url");
     page.on("pageerror", error => errors.push(error.message));
     await page.goto(pathToFileURL("site/index.html").href);
     const count = n => page.locator("#count").filter({hasText: new RegExp("^"+n+" de ")}).waitFor();
+    async function drop(target, ...names) {
+      const dataTransfer = await page.evaluateHandle(names => {
+        const transfer = new DataTransfer();
+        for (const name of names) transfer.items.add(new File(["A,B\n1,2"], name));
+        return transfer;
+      }, names);
+      await page.dispatchEvent(target, "dragover", {dataTransfer});
+      assert.equal(await page.locator("article.dragging").count(), 1);
+      await page.dispatchEvent(target, "drop", {dataTransfer});
+      assert.equal(await page.locator("article.dragging").count(), 0);
+      await dataTransfer.dispose();
+    }
     await count(0);
     assert.equal(await page.locator(".tabulator-row").count(), 0);
     const download = page.waitForEvent("download");
     await page.click("a[download]");
-    await page.setInputFiles("#file", await (await download).path());
+    const sample = await download;
+    await drop(".empty strong", "primero.CSV");
+    await count(1);
+    await drop(".tabulator-cell", "otro.csv");
+    await page.getByText("otro.csv", {exact:true}).waitFor();
+    await drop("#grid", "uno.csv", "dos.csv");
+    await page.locator("[role=alert]").waitFor();
+    await drop("#grid", "texto.txt");
+    assert.equal(await page.locator("#name").innerText(), "otro.csv");
+    const picker = page.waitForEvent("filechooser");
+    await page.click("#upload");
+    await (await picker).setFiles({name:sample.suggestedFilename(), mimeType:"text/csv",
+      buffer:require("node:fs").readFileSync(await sample.path())});
     await count(12);
     await page.getByLabel("Mínimo de Año").fill("2025");
     await count(5);

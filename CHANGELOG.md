@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 1.1.0
+
+- Carga de un CSV al arrastrarlo sobre la tabla vacía o con datos.
+- Indicador visual al arrastrar y aviso si se sueltan varios archivos o una extensión incompatible.
+
 ## 1.0.0
 
 - Inicio con tabla vacía y descarga opcional de inscripciones.csv.

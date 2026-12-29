@@ -138,10 +138,44 @@ get("#grid").addEventListener("input", event => {
 
 get("#clear").onclick = () => table.clearHeaderFilter();
 get("#upload").onclick = () => get("#file").click();
-get("#file").onchange = async event => {
-  const file = event.target.files[0];
-  if (!file) return;
+get("#file").onchange = event => {
+  loadFiles(event.target.files);
   event.target.value = "";
+};
+
+const dropArea = get("article");
+function clearDrag() {
+  dropArea.classList.remove("dragging");
+}
+
+// Evita que el navegador abra el archivo si se suelta fuera de la tabla.
+window.addEventListener("dragover", event => {
+  if (!event.dataTransfer.types.includes("Files")) return;
+  event.preventDefault();
+  const allowed = dropArea.contains(event.target) && !get("#upload").disabled;
+  event.dataTransfer.dropEffect = allowed ? "copy" : "none";
+  dropArea.classList.toggle("dragging", allowed);
+});
+dropArea.addEventListener("dragleave", event => {
+  if (!dropArea.contains(event.relatedTarget)) clearDrag();
+});
+window.addEventListener("dragend", clearDrag);
+window.addEventListener("drop", event => {
+  clearDrag();
+  if (!event.dataTransfer.types.includes("Files")) return;
+  event.preventDefault();
+  if (dropArea.contains(event.target)) loadFiles(event.dataTransfer.files);
+});
+
+async function loadFiles(files) {
+  if (get("#upload").disabled) return;
+  const file = files[0];
+  if (files.length !== 1 || !/\.csv$/i.test(file.name)) {
+    const alert = get("[role=alert]");
+    alert.textContent = "Selecciona un solo archivo con extensión .csv.";
+    alert.hidden = false;
+    return;
+  }
   const alert = get("[role=alert]");
   alert.hidden = true;
   get("#upload").disabled = true;
@@ -153,4 +187,4 @@ get("#file").onchange = async event => {
   } finally {
     get("#upload").disabled = false;
   }
-};
+}
