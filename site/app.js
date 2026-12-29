@@ -1,24 +1,58 @@
 "use strict";
 
-const example = `Fojas;Número;Año;Comuna;Tipo de inscripción;Titular
-1254;893;2025;Santiago;Compraventa;Valentina Rojas
-982;721;2024;Providencia;Hipoteca;Martín González
-3412;2156;2025;Ñuñoa;Compraventa;Camila Silva
-765;548;2023;Las Condes;Herencia;Diego Morales
-2189;1543;2024;Santiago;Hipoteca;Daniela Torres
-1567;1098;2025;La Florida;Compraventa;Felipe Ortiz
-432;315;2023;Providencia;Herencia;Isidora Reyes
-2876;2014;2024;Ñuñoa;Hipoteca;Joaquín Díaz
-1116;812;2025;Santiago;Compraventa;Antonia Muñoz
-3590;2341;2024;Las Condes;Compraventa;Nicolás Vega
-1643;1150;2023;La Florida;Herencia;Sofía Pérez
-2042;1485;2025;Providencia;Compraventa;Tomás Castro`;
-
 const get = selector => document.querySelector(selector);
 const collator = new Intl.Collator("es", { numeric: true, sensitivity: "base" });
 let table;
 
-function showCSV(text, filename, demo = false) {
+function numberOf(value) {
+  const text = value.trim();
+  if (!/^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(text)) return NaN;
+  return Number(text.replace(",", "."));
+}
+
+function numericColumn(data, index) {
+  let found = false;
+  for (const row of data) {
+    if (!row[index].trim()) continue;
+    if (!Number.isFinite(numberOf(row[index]))) return false;
+    found = true;
+  }
+  return found;
+}
+
+function numericEditor(title) {
+  return (cell, onRendered, success) => {
+    const group = document.createElement("div");
+    group.className = "range";
+    const [query, min, max] = ["Filtrar…", "Mín.", "Máx."].map((placeholder, i) => {
+      const input = document.createElement("input");
+      input.type = i ? "text" : "search";
+      if (i) input.inputMode = "decimal";
+      input.placeholder = placeholder;
+      input.setAttribute("aria-label", ["Filtrar por ", "Mínimo de ", "Máximo de "][i] + title);
+      group.append(input);
+      return input;
+    });
+    group.addEventListener("input", () => {
+      const low = min.value.trim() ? numberOf(min.value) : -Infinity;
+      const high = max.value.trim() ? numberOf(max.value) : Infinity;
+      min.setAttribute("aria-invalid", Number.isNaN(low) || low > high);
+      max.setAttribute("aria-invalid", Number.isNaN(high) || low > high);
+      success(query.value || min.value.trim() || max.value.trim()
+        ? {query: query.value, min: min.value, max: max.value, low, high} : "");
+    });
+    return group;
+  };
+}
+
+function inRange(filter, value) {
+  if (!value.includes(filter.query)) return false;
+  if (!filter.min.trim() && !filter.max.trim()) return true;
+  const number = numberOf(value);
+  return number >= filter.low && number <= filter.high;
+}
+
+function showCSV(text, filename) {
   const {data, errors} = Papa.parse(text, {
     skipEmptyLines: "greedy",
     delimitersToGuess: [",", ";", "\t", "|"],
@@ -35,6 +69,7 @@ function showCSV(text, filename, demo = false) {
   // Los nombres internos permiten encabezados repetidos, vacíos o con puntos.
   const columns = headers.map((value, i) => {
     const title = value.trim() || "Columna " + (i + 1);
+    const numeric = numericColumn(data, i);
     return {
       title,
       titleFormatter() {
@@ -44,11 +79,13 @@ function showCSV(text, filename, demo = false) {
       },
       field: "c" + i,
       formatter: "plaintext",
-      sorter: collator.compare,
-      headerFilter: "input",
-      headerFilterFunc: "like",
+      sorter: numeric ? (a, b) => a.trim() && b.trim()
+        ? numberOf(a) - numberOf(b) : collator.compare(a, b) : collator.compare,
+      headerFilter: numeric ? numericEditor(title) : "input",
+      headerFilterLiveFilter: !numeric,
+      headerFilterFunc: numeric ? inRange : "like",
       headerFilterPlaceholder: "Filtrar…",
-      minWidth: Math.max(140, Math.min(320, title.length * 8 + 58)),
+      minWidth: Math.max(numeric ? 188 : 140, Math.min(320, title.length * 8 + 58)),
       widthGrow: title.length > 6 ? 2 : 1,
     };
   });
@@ -60,7 +97,8 @@ function showCSV(text, filename, demo = false) {
 
   table?.destroy();
   get("#name").textContent = filename;
-  get("#demo").hidden = !demo;
+  get("#clear").disabled = false;
+  get("#grid").replaceChildren();
   table = new Tabulator("#grid", {
     data: rows,
     layout: "fitColumns",
@@ -84,8 +122,10 @@ function showCSV(text, filename, demo = false) {
   table.on("renderComplete", () => {
     get("#grid").querySelectorAll("input[type=checkbox]").forEach(box =>
       box.setAttribute("aria-label", "Marcar fila"));
-    get("#grid").querySelectorAll(".tabulator-header-filter input").forEach((input, i) =>
-      input.setAttribute("aria-label", "Filtrar por " + columns[i].title));
+    get("#grid").querySelectorAll(".tabulator-header-filter > input").forEach(input => {
+      const field = input.closest(".tabulator-col").getAttribute("tabulator-field");
+      input.setAttribute("aria-label", "Filtrar por " + columns[Number(field.slice(1))].title);
+    });
   });
 }
 
@@ -114,4 +154,3 @@ get("#file").onchange = async event => {
     get("#upload").disabled = false;
   }
 };
-showCSV(example, "inscripciones.csv", true);

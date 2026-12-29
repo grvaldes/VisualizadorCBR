@@ -8,7 +8,7 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .logo{background:#255edb;border-radius:10px;padding:8px;color:white}
 .logo svg,.document{width:22px;height:22px}
 b,.document,#selected{color:#245bcb}
-small,#demo{background:#eff3f9;color:#586881;padding:4px 8px;border-radius:6px;font-size:12px;letter-spacing:0}
+small{background:#eff3f9;color:#586881;padding:4px 8px;border-radius:6px;font-size:12px;letter-spacing:0}
 .privacy{margin-left:auto;color:#596980;font-size:13px;letter-spacing:0;gap:6px}
 section,footer{justify-content:space-between}
 section{margin:36px 0 26px;flex-wrap:wrap;gap:18px}
@@ -20,7 +20,6 @@ button:hover{background:#1748b6}
 article{border:1px solid #dbe2ee;border-radius:14px;overflow:hidden;background:white;box-shadow:0 4px 14px #233c6108}
 .toolbar,footer{padding:16px 22px}
 #name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#demo{background:#eaf1ff;color:#2158bf;font-weight:600}
 #clear{margin-left:auto;background:white;color:#384965;border:1px solid #d5ddea;font-size:13px;padding:9px 12px}
 #clear:hover{background:#eff4fc}
 footer{color:#54647a;font-size:13px;font-weight:500}
@@ -43,3 +42,10 @@ footer{color:#54647a;font-size:13px;font-weight:500}
 #clear{margin:0}
 section{margin:22px 0}
 }
+.empty{display:grid;place-content:center;text-align:center;gap:14px;min-height:300px;font-size:16px}
+.empty a{color:#245ddd;font-size:14px;text-underline-offset:3px}
+#clear:disabled{opacity:.5;cursor:default}
+.range{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.range input{min-width:0;width:100%}
+.range input:first-child{grid-column:1/-1}
+#grid .range input[aria-invalid=true]{border-color:#b32636;background:#fff2f3}
