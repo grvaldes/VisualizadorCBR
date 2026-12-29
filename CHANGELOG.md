@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 1.1.3
+
+- Casilla **Todas las columnas** para mostrar u ocultar todas las columnas de datos y señalar una selección parcial.
+
 ## 1.1.2
 
 - Panel **Columnas** con una casilla por columna y recuento de columnas visibles al ocultar alguna.

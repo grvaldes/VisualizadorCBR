@@ -17,23 +17,50 @@ function expandColumns(open) {
 columnButton.onclick = () => expandColumns(columnList.hidden);
 
 function buildColumnList(columns) {
-  const labels = columns.map(({title, field}) => {
-    const label = document.createElement("label");
+  const master = document.createElement("input");
+  master.type = "checkbox";
+  master.checked = true;
+  const masterLabel = document.createElement("label");
+  masterLabel.className = "all-columns";
+  masterLabel.append(master, "Todas las columnas");
+
+  function syncVisibility() {
+    const visible = inputs.filter(input => input.checked).length;
+    master.checked = visible === columns.length;
+    master.indeterminate = visible > 0 && !master.checked;
+    columnButton.querySelector("span").textContent = master.checked
+      ? "Columnas" : `Columnas (${visible}/${columns.length})`;
+  }
+
+  function setVisible(field, visible) {
+    if (visible) table.showColumn(field);
+    else table.hideColumn(field);
+  }
+
+  const inputs = columns.map(({field}) => {
     const input = document.createElement("input");
     input.type = "checkbox";
     input.checked = true;
     input.onchange = () => {
-      if (input.checked) table.showColumn(field);
-      else table.hideColumn(field);
-      const hidden = columnList.querySelectorAll("input:not(:checked)").length;
-      columnButton.querySelector("span").textContent = hidden
-        ? "Columnas (" + (columns.length - hidden) + "/" + columns.length + ")"
-        : "Columnas";
+      setVisible(field, input.checked);
+      syncVisibility();
     };
-    label.append(input, title);
+    return input;
+  });
+  master.onchange = () => {
+    inputs.forEach((input, index) => {
+      if (input.checked === master.checked) return;
+      input.checked = master.checked;
+      setVisible(columns[index].field, input.checked);
+    });
+    syncVisibility();
+  };
+  const labels = inputs.map((input, index) => {
+    const label = document.createElement("label");
+    label.append(input, columns[index].title);
     return label;
   });
-  columnList.replaceChildren(...labels);
+  columnList.replaceChildren(masterLabel, ...labels);
   columnButton.disabled = false;
 }
 
